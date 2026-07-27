@@ -6,7 +6,7 @@
     <div class="container">
         <div class="flex-between" style="margin-bottom: 32px;">
             <div>
-                <h1>⚙️ Admin <span class="text-gradient">War Room</span></h1>
+                <h1>Admin <span class="text-gradient">Dashboard</span></h1>
                 <p class="text-secondary">Summit-wide intelligence at a glance</p>
             </div>
         </div>
@@ -34,7 +34,7 @@
         <div class="grid-2" style="margin-bottom: 32px;">
             <!-- Skill Demand vs Supply -->
             <div class="card">
-                <h3 style="margin-bottom: 20px;">📊 Skill Demand vs Supply</h3>
+                <h3 style="margin-bottom: 20px;">Skill Demand vs Supply</h3>
                 <p class="text-muted" style="font-size: 0.8rem; margin-bottom: 16px;">
                     <span style="color: var(--accent-blue);">■</span> Teachers (skill ≥ 3)
                     &nbsp;&nbsp;
@@ -62,7 +62,7 @@
                 {% for domain, stats in skill_stats.items() %}
                     {% if stats.learners > stats.teachers and stats.learners > 2 %}
                     <div style="margin-top: 12px; padding: 10px; background: var(--accent-pink-dim); border-radius: var(--radius-md); font-size: 0.8rem; color: var(--accent-pink);">
-                        ⚠️ <strong>{{ domain }}</strong> has {{ stats.learners }} learners but only {{ stats.teachers }} teachers — consider adding a session!
+                        Warning: <strong>{{ domain }}</strong> has {{ stats.learners }} learners but only {{ stats.teachers }} teachers — consider adding a session!
                     </div>
                     {% endif %}
                 {% endfor %}
@@ -70,7 +70,7 @@
 
             <!-- College Participation -->
             <div class="card">
-                <h3 style="margin-bottom: 20px;">🏛️ College Participation</h3>
+                <h3 style="margin-bottom: 20px;">College Participation</h3>
                 {% for college, count in college_stats %}
                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);">
                     <span style="font-size: 0.9rem;">{{ college }}</span>
@@ -85,7 +85,7 @@
 
         <!-- All Participants Table -->
         <div class="card">
-            <h3 style="margin-bottom: 20px;">👥 All Participants</h3>
+            <h3 style="margin-bottom: 20px;">All Participants</h3>
             <div style="overflow-x: auto;">
                 <table class="admin-table">
                     <thead>

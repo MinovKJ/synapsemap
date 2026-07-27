@@ -35,10 +35,10 @@
                 <!-- What they can teach you -->
                 {% if match.can_teach_you %}
                 <div class="match-topics">
-                    <h5>🎯 Can teach you</h5>
+                    <h5>Can teach you</h5>
                     {% for topic in match.can_teach_you %}
                     <div class="match-topic-item">
-                        <span class="domain">{{ domain_icons.get(topic.domain, '📚') }} {{ topic.domain }}</span>
+                        <span class="domain">{{ topic.domain }}</span>
                         <span class="levels">★{{ topic.teacher_level }}</span>
                     </div>
                     {% endfor %}
@@ -48,10 +48,10 @@
                 <!-- What you can teach them -->
                 {% if match.you_can_teach %}
                 <div class="match-topics">
-                    <h5>🧠 You can teach</h5>
+                    <h5>You can teach</h5>
                     {% for topic in match.you_can_teach %}
                     <div class="match-topic-item">
-                        <span class="domain">{{ domain_icons.get(topic.domain, '📚') }} {{ topic.domain }}</span>
+                        <span class="domain">{{ topic.domain }}</span>
                         <span class="levels">★{{ topic.teacher_level }}</span>
                     </div>
                     {% endfor %}
@@ -63,7 +63,7 @@
                     {% set best_skill = match.can_teach_you[0].domain if match.can_teach_you else (match.you_can_teach[0].domain if match.you_can_teach else 'General') %}
                     <button class="btn btn-primary btn-sm btn-block"
                             onclick="openRequestModal({{ match.user.id }}, '{{ match.user.name }}', '{{ best_skill }}')">
-                        ⚡ Send Synapse Request
+                        Send Synapse Request
                     </button>
                 </div>
             </div>
@@ -72,7 +72,6 @@
         {% else %}
         <div class="card">
             <div class="empty-state">
-                <div class="icon">🔍</div>
                 <h3>No matches found</h3>
                 <p>Make sure you've filled in your skill levels and learning goals in your profile.</p>
                 <a href="{{ url_for('my_profile') }}" class="btn btn-primary btn-sm">Update Profile</a>
@@ -85,7 +84,7 @@
 <!-- Request Modal -->
 <div class="modal-overlay" id="request-modal">
     <div class="modal">
-        <h3>⚡ Send Synapse Request</h3>
+        <h3>Send Synapse Request</h3>
         <p class="text-secondary" style="margin-bottom: 16px;">
             Connect with <strong id="modal-user-name"></strong> about <strong id="modal-skill-domain"></strong>
         </p>

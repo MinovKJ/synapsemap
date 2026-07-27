@@ -15,8 +15,8 @@
                     <p class="text-secondary" style="margin-top: 4px;">{{ user.bio }}</p>
                 {% endif %}
                 <div class="profile-meta">
-                    <span>🎓 {{ user.college }}</span>
-                    <span>📅 {{ user.year }}</span>
+                    <span>{{ user.college }}</span>
+                    <span>{{ user.year }}</span>
                     <span>
                         <span class="badge" style="background: {{ domain_colors[user.strongest_domain()] }}20; color: {{ domain_colors[user.strongest_domain()] }};">
                             {{ domain_icons[user.strongest_domain()] }} {{ user.strongest_domain() }}
@@ -47,7 +47,7 @@
         <!-- Match compatibility (when viewing another user's profile) -->
         {% if match_data %}
         <div class="card" style="margin-bottom: 24px; border-color: var(--accent-blue); border-width: 1px;">
-            <h3 style="margin-bottom: 12px;">🔗 Compatibility with {{ user.name }}</h3>
+            <h3 style="margin-bottom: 12px;">Compatibility with {{ user.name }}</h3>
             <div class="compat-meter" style="margin-bottom: 16px;">
                 <div class="compat-bar">
                     <div class="compat-fill" style="width: {{ match_data.compatibility }}%;"></div>
@@ -62,7 +62,7 @@
                 </h5>
                 {% for topic in match_data.can_teach_you[:3] %}
                 <div class="match-topic-item">
-                    <span class="domain">{{ domain_icons.get(topic.domain, '📚') }} {{ topic.domain }}</span>
+                    <span class="domain">{{ topic.domain }}</span>
                     <span class="levels">Their ★{{ topic.teacher_level }} → Your ★{{ topic.learner_level }}</span>
                 </div>
                 {% endfor %}
@@ -76,7 +76,7 @@
                 </h5>
                 {% for topic in match_data.you_can_teach[:3] %}
                 <div class="match-topic-item">
-                    <span class="domain">{{ domain_icons.get(topic.domain, '📚') }} {{ topic.domain }}</span>
+                    <span class="domain">{{ topic.domain }}</span>
                     <span class="levels">Your ★{{ topic.teacher_level }} → Their ★{{ topic.learner_level }}</span>
                 </div>
                 {% endfor %}
@@ -88,7 +88,7 @@
         <div class="grid-2">
             <!-- Radar Chart -->
             <div class="card">
-                <h3 style="margin-bottom: 16px;">🧬 Skill DNA</h3>
+                <h3 style="margin-bottom: 16px;">Skill DNA</h3>
                 <div class="radar-container">
                     <canvas id="radar-chart"></canvas>
                 </div>
@@ -110,7 +110,7 @@
                 <!-- Pending Requests Received -->
                 {% if pending_requests %}
                 <div class="card" style="margin-bottom: 16px;">
-                    <h3 style="margin-bottom: 16px;">📨 Incoming Requests</h3>
+                    <h3 style="margin-bottom: 16px;">Incoming Requests</h3>
                     {% for req in pending_requests %}
                     <div class="request-card">
                         <div class="avatar avatar-sm" style="background: {{ req.sender.avatar_color }};">
@@ -141,7 +141,7 @@
                 <!-- Active Sessions -->
                 {% if active_sessions %}
                 <div class="card" style="margin-bottom: 16px;">
-                    <h3 style="margin-bottom: 16px;">⚡ Active Sessions</h3>
+                    <h3 style="margin-bottom: 16px;">Active Sessions</h3>
                     {% for sess in active_sessions %}
                     <div class="session-card">
                         <div class="session-header">
@@ -175,7 +175,7 @@
                         </form>
                         {% else %}
                         <p class="text-muted" style="font-size: 0.8rem; margin-top: 8px;">
-                            ✓ You rated this {{ my_rating }}★ — waiting for the other person
+                            You rated this {{ my_rating }} stars — waiting for the other person
                         </p>
                         {% endif %}
                     </div>
@@ -186,7 +186,7 @@
                 <!-- Sent Requests -->
                 {% if sent_requests %}
                 <div class="card" style="margin-bottom: 16px;">
-                    <h3 style="margin-bottom: 16px;">📤 Sent Requests</h3>
+                    <h3 style="margin-bottom: 16px;">Sent Requests</h3>
                     {% for req in sent_requests %}
                     <div class="request-card">
                         <div class="avatar avatar-sm" style="background: {{ req.receiver.avatar_color }};">
@@ -205,7 +205,6 @@
                 {% if not pending_requests and not active_sessions and not sent_requests %}
                 <div class="card">
                     <div class="empty-state">
-                        <div class="icon">🔍</div>
                         <h3>No Activity Yet</h3>
                         <p>Find your matches and send your first synapse request!</p>
                         <a href="{{ url_for('matches') }}" class="btn btn-primary btn-sm">Find Matches</a>
@@ -240,7 +239,7 @@
                 <!-- Completed Sessions History -->
                 {% if completed_sessions is defined and completed_sessions %}
                 <div class="card" style="margin-top: 16px;">
-                    <h3 style="margin-bottom: 16px;">📜 Recent Sessions</h3>
+                    <h3 style="margin-bottom: 16px;">Recent Sessions</h3>
                     {% for sess in completed_sessions %}
                     <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border);">
                         <span class="badge {% if sess.teacher_id == user.id %}badge-teal{% else %}badge-purple{% endif %}">
