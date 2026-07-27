@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}{{ user.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="avatar avatar-xl" style="background: {{ user.avatar_color }};">
+                {{ user.get_initials() }}
+            </div>
+            <div class="profile-info">
+                <h1>{{ user.name }}</h1>
+                {% if user.bio %}
+                    <p class="text-secondary" style="margin-top: 4px;">{{ user.bio }}</p>
+                {% endif %}
+                <div class="profile-meta">
+                    <span>🎓 {{ user.college }}</span>
+                    <span>📅 {{ user.year }}</span>
+                    <span>
+                        <span class="badge" style="background: {{ domain_colors[user.strongest_domain()] }}20; color: {{ domain_colors[user.strongest_domain()] }};">
+                            {{ domain_icons[user.strongest_domain()] }} {{ user.strongest_domain() }}
+                        </span>
+                    </span>
+                </div>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="value">{{ user.synapse_points }}</div>
+                        <div class="label">Points</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="value" style="color: var(--accent-teal);">{{ user.sessions_as_teacher }}</div>
+                        <div class="label">Taught</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="value" style="color: var(--accent-purple);">{{ user.sessions_as_learner }}</div>
+                        <div class="label">Learned</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="value" style="color: var(--accent-amber);">{{ user.total_connections() }}</div>
+                        <div class="label">Connections</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Match compatibility (when viewing another user's profile) -->
+        {% if match_data %}
+        <div class="card" style="margin-bottom: 24px; border-color: var(--accent-blue); border-width: 1px;">
+            <h3 style="margin-bottom: 12px;">🔗 Compatibility with {{ user.name }}</h3>
+            <div class="compat-meter" style="margin-bottom: 16px;">
+                <div class="compat-bar">
+                    <div class="compat-fill" style="width: {{ match_data.compatibility }}%;"></div>
+                </div>
+                <div class="compat-value">{{ match_data.compatibility }}%</div>
+            </div>
+
+            {% if match_data.can_teach_you %}
+            <div style="margin-bottom: 12px;">
+                <h5 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
+                    {{ user.name }} can teach you
+                </h5>
+                {% for topic in match_data.can_teach_you[:3] %}
+                <div class="match-topic-item">
+                    <span class="domain">{{ domain_icons.get(topic.domain, '📚') }} {{ topic.domain }}</span>
+                    <span class="levels">Their ★{{ topic.teacher_level }} → Your ★{{ topic.learner_level }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if match_data.you_can_teach %}
+            <div>
+                <h5 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
+                    You can teach {{ user.name }}
+                </h5>
+                {% for topic in match_data.you_can_teach[:3] %}
+                <div class="match-topic-item">
+                    <span class="domain">{{ domain_icons.get(topic.domain, '📚') }} {{ topic.domain }}</span>
+                    <span class="levels">Your ★{{ topic.teacher_level }} → Their ★{{ topic.learner_level }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="grid-2">
+            <!-- Radar Chart -->
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">🧬 Skill DNA</h3>
+                <div class="radar-container">
+                    <canvas id="radar-chart"></canvas>
+                </div>
+                <div class="radar-legend">
+                    <div class="radar-legend-item">
+                        <div class="radar-legend-dot" style="background: var(--accent-blue);"></div>
+                        <span>Current Skills</span>
+                    </div>
+                    <div class="radar-legend-item">
+                        <div class="radar-legend-dot" style="background: var(--accent-teal);"></div>
+                        <span>Learning Goals</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                {% if is_own_profile is defined and is_own_profile %}
+                <!-- Pending Requests Received -->
+                {% if pending_requests %}
+                <div class="card" style="margin-bottom: 16px;">
+                    <h3 style="margin-bottom: 16px;">📨 Incoming Requests</h3>
+                    {% for req in pending_requests %}
+                    <div class="request-card">
+                        <div class="avatar avatar-sm" style="background: {{ req.sender.avatar_color }};">
+                            {{ req.sender.get_initials() }}
+                        </div>
+                        <div class="info">
+                            <div class="name">{{ req.sender.name }}</div>
+                            <div class="detail">
+                                Wants to connect about <strong>{{ req.skill_domain }}</strong>
+                                {% if req.message %}<br><em>"{{ req.message }}"</em>{% endif %}
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <form method="POST" action="{{ url_for('respond_request', request_id=req.id) }}" style="display:inline;">
+                                <input type="hidden" name="action" value="accept">
+                                <button type="submit" class="btn btn-teal btn-sm">Accept</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('respond_request', request_id=req.id) }}" style="display:inline;">
+                                <input type="hidden" name="action" value="decline">
+                                <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Active Sessions -->
+                {% if active_sessions %}
+                <div class="card" style="margin-bottom: 16px;">
+                    <h3 style="margin-bottom: 16px;">⚡ Active Sessions</h3>
+                    {% for sess in active_sessions %}
+                    <div class="session-card">
+                        <div class="session-header">
+                            <span class="badge {% if sess.teacher_id == current_user.id %}badge-teal{% else %}badge-purple{% endif %}">
+                                {% if sess.teacher_id == current_user.id %}Teaching{% else %}Learning{% endif %}
+                            </span>
+                            <span class="badge badge-blue">{{ sess.skill_domain }}</span>
+                        </div>
+                        <div class="with-user">
+                            {% if sess.teacher_id == current_user.id %}
+                                <div class="avatar avatar-xs" style="background: {{ sess.learner.avatar_color }};">{{ sess.learner.get_initials() }}</div>
+                                <span>with <strong>{{ sess.learner.name }}</strong></span>
+                            {% else %}
+                                <div class="avatar avatar-xs" style="background: {{ sess.teacher.avatar_color }};">{{ sess.teacher.get_initials() }}</div>
+                                <span>with <strong>{{ sess.teacher.name }}</strong></span>
+                            {% endif %}
+                        </div>
+                        {% set my_rating = sess.rating_by_teacher if sess.teacher_id == current_user.id else sess.rating_by_learner %}
+                        {% if my_rating == 0 %}
+                        <form method="POST" action="{{ url_for('complete_session', session_id=sess.id) }}" style="margin-top: 12px;">
+                            <div class="form-group" style="margin-bottom: 8px;">
+                                <label style="font-size: 0.8rem;">Rate this session</label>
+                                <div class="star-rating">
+                                    {% for i in range(5, 0, -1) %}
+                                    <input type="radio" name="rating" id="rating_{{ sess.id }}_{{ i }}" value="{{ i }}" {% if i == 5 %}checked{% endif %}>
+                                    <label for="rating_{{ sess.id }}_{{ i }}">★</label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm btn-block">Complete Session</button>
+                        </form>
+                        {% else %}
+                        <p class="text-muted" style="font-size: 0.8rem; margin-top: 8px;">
+                            ✓ You rated this {{ my_rating }}★ — waiting for the other person
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Sent Requests -->
+                {% if sent_requests %}
+                <div class="card" style="margin-bottom: 16px;">
+                    <h3 style="margin-bottom: 16px;">📤 Sent Requests</h3>
+                    {% for req in sent_requests %}
+                    <div class="request-card">
+                        <div class="avatar avatar-sm" style="background: {{ req.receiver.avatar_color }};">
+                            {{ req.receiver.get_initials() }}
+                        </div>
+                        <div class="info">
+                            <div class="name">{{ req.receiver.name }}</div>
+                            <div class="detail">{{ req.skill_domain }} · <span class="badge badge-amber">Pending</span></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- No activity state -->
+                {% if not pending_requests and not active_sessions and not sent_requests %}
+                <div class="card">
+                    <div class="empty-state">
+                        <div class="icon">🔍</div>
+                        <h3>No Activity Yet</h3>
+                        <p>Find your matches and send your first synapse request!</p>
+                        <a href="{{ url_for('matches') }}" class="btn btn-primary btn-sm">Find Matches</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <!-- Viewing another user's profile — show skill tags -->
+                <div class="card">
+                    <h3 style="margin-bottom: 16px;">Skills & Interests</h3>
+                    {% for domain in skill_domains %}
+                        {% set level = user.get_skill_level(domain) %}
+                        {% set learning = user.get_learning_priority(domain) %}
+                        {% if level > 0 or learning > 0 %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border);">
+                            <span>{{ domain_icons[domain] }} {{ domain }}</span>
+                            <div style="display: flex; gap: 8px;">
+                                {% if level > 0 %}
+                                <span class="badge badge-blue">Skill ★{{ level }}</span>
+                                {% endif %}
+                                {% if learning > 0 %}
+                                <span class="badge badge-teal">Learn ★{{ learning }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Completed Sessions History -->
+                {% if completed_sessions is defined and completed_sessions %}
+                <div class="card" style="margin-top: 16px;">
+                    <h3 style="margin-bottom: 16px;">📜 Recent Sessions</h3>
+                    {% for sess in completed_sessions %}
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border);">
+                        <span class="badge {% if sess.teacher_id == user.id %}badge-teal{% else %}badge-purple{% endif %}">
+                            {% if sess.teacher_id == user.id %}Taught{% else %}Learned{% endif %}
+                        </span>
+                        <span style="font-size: 0.9rem;">{{ sess.skill_domain }}</span>
+                        <span class="text-muted" style="font-size: 0.8rem; margin-left: auto;">
+                            {% if sess.teacher_id == user.id %}to {{ sess.learner.name }}{% else %}from {{ sess.teacher.name }}{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/radar.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadRadarChart({{ user.id }}, 'radar-chart', 260);
+    });
+</script>
+{% endblock %}

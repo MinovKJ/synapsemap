@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-badge">
+        <span class="dot"></span>
+        IBM Z Summit 2026 — Live Knowledge Network
+    </div>
+
+    <h1>
+        The Summit's Knowledge<br>
+        <span class="text-gradient">Flows Through You</span>
+    </h1>
+
+    <p class="subtitle">
+        Map your skills. Find your perfect mentor match. Build connections that outlast the event.
+        SynapseMap turns 500 attendees into one intelligent, living knowledge network.
+    </p>
+
+    <div class="hero-actions">
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('matches') }}" class="btn btn-primary btn-lg">Find Matches</a>
+            <a href="{{ url_for('graph_view') }}" class="btn btn-secondary btn-lg">Explore Network</a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Join the Network</a>
+            <a href="{{ url_for('graph_view') }}" class="btn btn-secondary btn-lg">Explore Graph</a>
+        {% endif %}
+    </div>
+
+    <div class="container">
+        <div class="grid-4">
+            <div class="card card-glass stat-card animate-on-scroll">
+                <div class="stat-value text-gradient" data-target="{{ total_users }}">0</div>
+                <div class="stat-label">Participants</div>
+            </div>
+            <div class="card card-glass stat-card animate-on-scroll">
+                <div class="stat-value" style="color: var(--accent-teal)" data-target="{{ total_connections }}">0</div>
+                <div class="stat-label">Connections</div>
+            </div>
+            <div class="card card-glass stat-card animate-on-scroll">
+                <div class="stat-value" style="color: var(--accent-purple)" data-target="{{ total_sessions }}">0</div>
+                <div class="stat-label">Sessions Done</div>
+            </div>
+            <div class="card card-glass stat-card animate-on-scroll">
+                <div class="stat-value" style="color: var(--accent-amber)" data-target="{{ skills_shared }}">0</div>
+                <div class="stat-label">Skills Shared</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>How <span class="text-gradient">SynapseMap</span> Works</h2>
+            <p>Four steps to unlock the knowledge around you</p>
+        </div>
+
+        <div class="grid-4">
+            <div class="card card-glow feature-card animate-on-scroll animate-delay-1">
+                <span class="feature-icon">🧬</span>
+                <h3>Build Your Skill DNA</h3>
+                <p>Rate your skills and mark what you want to learn. Your unique skill fingerprint powers the matching engine.</p>
+            </div>
+            <div class="card card-glow feature-card animate-on-scroll animate-delay-2">
+                <span class="feature-icon">🔗</span>
+                <h3>Get Smart Matches</h3>
+                <p>Our algorithm finds people whose strengths fill your gaps — and vice versa. Mutual learning, maximum impact.</p>
+            </div>
+            <div class="card card-glow feature-card animate-on-scroll animate-delay-3">
+                <span class="feature-icon">🤝</span>
+                <h3>Synapse Sessions</h3>
+                <p>Meet for 15-minute micro-mentorship sessions during breaks. Learn something new, teach what you know.</p>
+            </div>
+            <div class="card card-glow feature-card animate-on-scroll animate-delay-4">
+                <span class="feature-icon">🌐</span>
+                <h3>Watch the Network Grow</h3>
+                <p>Every connection appears on the live graph. Watch the summit transform into a glowing web of knowledge.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+        <div class="section-header">
+            <h2>8 Knowledge Domains</h2>
+            <p>Rate yourself across the skill spectrum</p>
+        </div>
+
+        <div class="grid-4">
+            {% for domain in skill_domains %}
+            <div class="card animate-on-scroll" style="text-align: center; padding: 24px 16px;">
+                <span style="font-size: 2rem; display: block; margin-bottom: 8px;">{{ domain_icons[domain] }}</span>
+                <h4 style="font-size: 0.95rem;">{{ domain }}</h4>
+                <div style="margin-top: 8px;">
+                    <span class="badge" style="background: {{ domain_colors[domain] }}20; color: {{ domain_colors[domain] }};">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: {{ domain_colors[domain] }};"></span>
+                        Active Domain
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="text-align: center;">
+        <h2 style="margin-bottom: 12px;">Ready to Map Your <span class="text-gradient">Knowledge DNA</span>?</h2>
+        <p class="text-secondary" style="margin-bottom: 24px; max-width: 500px; margin-left: auto; margin-right: auto;">
+            Join {{ total_users }} participants already in the network. The summit ends — the network stays.
+        </p>
+        {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('register') }}" class="btn btn-teal btn-lg">Create Your Profile</a>
+        {% else %}
+            <a href="{{ url_for('matches') }}" class="btn btn-teal btn-lg">Find Your Matches</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

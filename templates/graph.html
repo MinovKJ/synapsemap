@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Knowledge Network{% endblock %}
+
+{% block head %}
+<style>
+    main { padding: 0; }
+    footer { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="graph-container">
+    <canvas id="network-graph"></canvas>
+
+    <!-- Stats Overlay -->
+    <div class="graph-stats">
+        <h4 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+            Network Stats
+        </h4>
+        <div class="stat-row">
+            <span class="label">Nodes</span>
+            <span class="value" id="graph-nodes-count">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="label">Connections</span>
+            <span class="value" id="graph-edges-count">0</span>
+        </div>
+    </div>
+
+    <!-- Sidebar (shows selected node info) -->
+    <div class="graph-sidebar" id="graph-sidebar">
+        <h4>Knowledge Network</h4>
+        <p class="text-secondary" style="font-size: 0.9rem; margin-top: 8px;">
+            Click a node to see details.<br>
+            Drag to move nodes.<br>
+            Scroll to zoom.<br>
+            Click + drag background to pan.
+        </p>
+    </div>
+
+    <!-- Legend -->
+    <div class="graph-legend">
+        <h4>Skill Domains</h4>
+        {% for domain in skill_domains %}
+        <div class="legend-item">
+            <div class="legend-dot" style="background: {{ domain_colors[domain] }};"></div>
+            <span>{{ domain }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/graph.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        initNetworkGraph('network-graph');
+    });
+</script>
+{% endblock %}

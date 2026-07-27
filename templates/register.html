@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Join the Network{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container-narrow">
+        <div style="text-align: center; margin-bottom: 32px;">
+            <h1>Build Your <span class="text-gradient">Skill DNA</span></h1>
+            <p class="text-secondary">Create your profile and let the matching engine find your perfect learning partners.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="card" style="margin-bottom: 24px;">
+                <h3 style="margin-bottom: 20px;">👤 Basic Information</h3>
+
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" name="name" class="form-control" placeholder="Your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="you@college.edu" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="At least 4 characters" minlength="4" required>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="college">College *</label>
+                        <input type="text" id="college" name="college" class="form-control" placeholder="Your college" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="year">Year *</label>
+                        <select id="year" name="year" class="form-control" required>
+                            <option value="">Select year</option>
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                            <option value="PG">Post Graduate</option>
+                            <option value="Faculty">Faculty</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Short Bio</label>
+                    <textarea id="bio" name="bio" class="form-control" placeholder="Tell us about yourself in one line..." rows="2"></textarea>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <h3 style="margin-bottom: 8px;">🧬 Your Skill DNA</h3>
+                <p class="text-secondary" style="font-size: 0.9rem; margin-bottom: 20px;">
+                    Rate your <strong>current skill level</strong> and <strong>how much you want to learn</strong> each domain.
+                    Leave blank for domains you're not interested in.
+                </p>
+
+                <div class="skill-rating-group">
+                    {% for domain in skill_domains %}
+                    {% set key = domain | lower | replace(' ', '_') | replace('/', '_') | replace('&', 'and') %}
+                    <div class="skill-item">
+                        <div class="skill-item-header">
+                            <span class="emoji">{{ domain_icons[domain] }}</span>
+                            <span>{{ domain }}</span>
+                        </div>
+
+                        <div class="skill-label">My Skill Level</div>
+                        <div class="star-rating">
+                            {% for i in range(5, 0, -1) %}
+                            <input type="radio" name="skill_{{ key }}" id="skill_{{ key }}_{{ i }}" value="{{ i }}">
+                            <label for="skill_{{ key }}_{{ i }}" title="{{ i }} stars">★</label>
+                            {% endfor %}
+                        </div>
+
+                        <div class="skill-label" style="margin-top: 10px;">Want to Learn</div>
+                        <div class="star-rating">
+                            {% for i in range(5, 0, -1) %}
+                            <input type="radio" name="learn_{{ key }}" id="learn_{{ key }}_{{ i }}" value="{{ i }}">
+                            <label for="learn_{{ key }}_{{ i }}" title="{{ i }} stars">★</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                🧠 Create My Skill DNA
+            </button>
+
+            <p class="text-center text-muted" style="margin-top: 16px; font-size: 0.85rem;">
+                Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+            </p>
+        </form>
+    </div>
+</section>
+{% endblock %}

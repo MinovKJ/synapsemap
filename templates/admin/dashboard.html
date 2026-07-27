@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="flex-between" style="margin-bottom: 32px;">
+            <div>
+                <h1>⚙️ Admin <span class="text-gradient">War Room</span></h1>
+                <p class="text-secondary">Summit-wide intelligence at a glance</p>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid-4" style="margin-bottom: 32px;">
+            <div class="card stat-card">
+                <div class="stat-value text-gradient">{{ total_users }}</div>
+                <div class="stat-label">Participants</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-value" style="color: var(--accent-teal);">{{ total_connections }}</div>
+                <div class="stat-label">Connections</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-value" style="color: var(--accent-purple);">{{ total_sessions }}</div>
+                <div class="stat-label">Sessions Done</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-value" style="color: var(--accent-amber);">{{ pending_requests }}</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 32px;">
+            <!-- Skill Demand vs Supply -->
+            <div class="card">
+                <h3 style="margin-bottom: 20px;">📊 Skill Demand vs Supply</h3>
+                <p class="text-muted" style="font-size: 0.8rem; margin-bottom: 16px;">
+                    <span style="color: var(--accent-blue);">■</span> Teachers (skill ≥ 3)
+                    &nbsp;&nbsp;
+                    <span style="color: var(--accent-teal); opacity: 0.5;">■</span> Learners (want ≥ 3)
+                </p>
+                {% for domain, stats in skill_stats.items() %}
+                {% set max_val = [stats.teachers, stats.learners, 1] | max %}
+                <div class="skill-bar-container">
+                    <div class="skill-bar-header">
+                        <span class="name">{{ domain_icons[domain] }} {{ domain }}</span>
+                        <span class="numbers">
+                            <span style="color: var(--accent-blue);">{{ stats.teachers }}</span>T /
+                            <span style="color: var(--accent-teal);">{{ stats.learners }}</span>L
+                        </span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="teach" style="width: {{ (stats.teachers / max_val * 100) if max_val > 0 else 0 }}%; background: {{ domain_colors[domain] }};"></div>
+                        <div class="learn" style="width: {{ (stats.learners / max_val * 100) if max_val > 0 else 0 }}%; background: {{ domain_colors[domain] }};"></div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% set all_learners = skill_stats.values() | map(attribute='learners') | list | sort(reverse=True) %}
+                {% set all_teachers = skill_stats.values() | map(attribute='teachers') | list | sort(reverse=True) %}
+                {% for domain, stats in skill_stats.items() %}
+                    {% if stats.learners > stats.teachers and stats.learners > 2 %}
+                    <div style="margin-top: 12px; padding: 10px; background: var(--accent-pink-dim); border-radius: var(--radius-md); font-size: 0.8rem; color: var(--accent-pink);">
+                        ⚠️ <strong>{{ domain }}</strong> has {{ stats.learners }} learners but only {{ stats.teachers }} teachers — consider adding a session!
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- College Participation -->
+            <div class="card">
+                <h3 style="margin-bottom: 20px;">🏛️ College Participation</h3>
+                {% for college, count in college_stats %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                    <span style="font-size: 0.9rem;">{{ college }}</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: {{ (count / college_stats[0][1]) * 100 }}px; height: 6px; background: var(--accent-blue); border-radius: 3px;"></div>
+                        <span class="font-mono" style="font-size: 0.85rem; color: var(--accent-teal); min-width: 24px; text-align: right;">{{ count }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- All Participants Table -->
+        <div class="card">
+            <h3 style="margin-bottom: 20px;">👥 All Participants</h3>
+            <div style="overflow-x: auto;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>College</th>
+                            <th>Year</th>
+                            <th>Strongest Skill</th>
+                            <th>Points</th>
+                            <th>Sessions</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('user_profile', user_id=user.id) }}" style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar avatar-xs" style="background: {{ user.avatar_color }};">{{ user.get_initials() }}</div>
+                                    <span>{{ user.name }}</span>
+                                </a>
+                            </td>
+                            <td>{{ user.college }}</td>
+                            <td>{{ user.year }}</td>
+                            <td>
+                                <span class="badge" style="background: {{ domain_colors[user.strongest_domain()] }}20; color: {{ domain_colors[user.strongest_domain()] }};">
+                                    {{ user.strongest_domain() }}
+                                </span>
+                            </td>
+                            <td class="font-mono" style="color: var(--accent-teal);">{{ user.synapse_points }}</td>
+                            <td class="font-mono">{{ user.sessions_as_teacher + user.sessions_as_learner }}</td>
+                            <td class="text-muted" style="font-size: 0.8rem;">{{ user.created_at.strftime('%d %b') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

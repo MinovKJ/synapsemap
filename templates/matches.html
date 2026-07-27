@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Your Matches{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Your Top <span class="text-gradient">Matches</span></h2>
+            <p>People whose strengths fill your gaps — and vice versa</p>
+        </div>
+
+        {% if matches %}
+        <div class="grid-3">
+            {% for match in matches %}
+            <div class="card card-glow match-card animate-on-scroll" style="animation-delay: {{ loop.index0 * 0.08 }}s;">
+                <!-- Compatibility -->
+                <div class="compat-meter" style="margin-bottom: 14px;">
+                    <div class="compat-bar">
+                        <div class="compat-fill" style="width: {{ match.compatibility }}%;"></div>
+                    </div>
+                    <div class="compat-value">{{ match.compatibility }}%</div>
+                </div>
+
+                <!-- User Info -->
+                <div class="match-header">
+                    <div class="avatar avatar-md" style="background: {{ match.user.avatar_color }};">
+                        {{ match.user.get_initials() }}
+                    </div>
+                    <div class="match-info">
+                        <h4><a href="{{ url_for('user_profile', user_id=match.user.id) }}">{{ match.user.name }}</a></h4>
+                        <div class="college">{{ match.user.college }} · {{ match.user.year }}</div>
+                    </div>
+                </div>
+
+                <!-- What they can teach you -->
+                {% if match.can_teach_you %}
+                <div class="match-topics">
+                    <h5>🎯 Can teach you</h5>
+                    {% for topic in match.can_teach_you %}
+                    <div class="match-topic-item">
+                        <span class="domain">{{ domain_icons.get(topic.domain, '📚') }} {{ topic.domain }}</span>
+                        <span class="levels">★{{ topic.teacher_level }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- What you can teach them -->
+                {% if match.you_can_teach %}
+                <div class="match-topics">
+                    <h5>🧠 You can teach</h5>
+                    {% for topic in match.you_can_teach %}
+                    <div class="match-topic-item">
+                        <span class="domain">{{ domain_icons.get(topic.domain, '📚') }} {{ topic.domain }}</span>
+                        <span class="levels">★{{ topic.teacher_level }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Action -->
+                <div class="match-actions">
+                    {% set best_skill = match.can_teach_you[0].domain if match.can_teach_you else (match.you_can_teach[0].domain if match.you_can_teach else 'General') %}
+                    <button class="btn btn-primary btn-sm btn-block"
+                            onclick="openRequestModal({{ match.user.id }}, '{{ match.user.name }}', '{{ best_skill }}')">
+                        ⚡ Send Synapse Request
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="empty-state">
+                <div class="icon">🔍</div>
+                <h3>No matches found</h3>
+                <p>Make sure you've filled in your skill levels and learning goals in your profile.</p>
+                <a href="{{ url_for('my_profile') }}" class="btn btn-primary btn-sm">Update Profile</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Request Modal -->
+<div class="modal-overlay" id="request-modal">
+    <div class="modal">
+        <h3>⚡ Send Synapse Request</h3>
+        <p class="text-secondary" style="margin-bottom: 16px;">
+            Connect with <strong id="modal-user-name"></strong> about <strong id="modal-skill-domain"></strong>
+        </p>
+        <form method="POST" action="{{ url_for('send_request') }}">
+            <input type="hidden" name="receiver_id" id="request-receiver-id">
+            <input type="hidden" name="skill_domain" id="request-skill-domain">
+
+            <div class="form-group">
+                <label for="message">Optional message</label>
+                <textarea name="message" id="message" class="form-control"
+                          placeholder="Hey! I'd love to learn from you about..." rows="3"></textarea>
+            </div>
+
+            <div class="btn-group" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeRequestModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Send Request</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

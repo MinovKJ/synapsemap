@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 700px;">
+        <div class="section-header">
+            <h2>🏆 Knowledge <span class="text-gradient">Champions</span></h2>
+            <p>Top contributors to the summit's knowledge network</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="leaderboard-tabs">
+            <button class="leaderboard-tab active" data-category="overall">🏅 Overall</button>
+            <button class="leaderboard-tab" data-category="teachers">🎓 Top Teachers</button>
+            <button class="leaderboard-tab" data-category="learners">📖 Fast Learners</button>
+        </div>
+
+        <!-- Leaderboard List -->
+        <div class="leaderboard-list" id="leaderboard-list">
+            <!-- Populated by JS -->
+            <div class="empty-state">
+                <div class="icon">⏳</div>
+                <p>Loading leaderboard...</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
